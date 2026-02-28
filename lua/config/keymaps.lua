@@ -54,3 +54,6 @@ keymap("n", "<leader>rn", vim.lsp.buf.rename, { desc = "Rename symbol" })
 keymap("n", "<leader>d", vim.diagnostic.open_float, { desc = "Show diagnostics" })
 keymap("n", "[d", vim.diagnostic.goto_prev, { desc = "Previous diagnostic" })
 keymap("n", "]d", vim.diagnostic.goto_next, { desc = "Next diagnostic" })
+
+-- lazygit
+keymap("n", "<leader>gg", ":LazyGit<CR>", { noremap = True, silent = True, desc = "Open LazyGit" })

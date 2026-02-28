@@ -8,8 +8,6 @@ require("mason-lspconfig").setup({
     "lua_ls",
     "pyright",
     "ts_ls",
-    "rust_analyzer",
-    "gopls",
     "html",
     "cssls",
     "jsonls"

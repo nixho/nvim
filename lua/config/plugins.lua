@@ -262,6 +262,15 @@ return require("lazy").setup({
     end,
   },
 
+  -- lazygit
+  {
+    "kdheepak/lazygit.nvim",
+    cmd = "LazyGit",
+    config = function()
+      require("telescope").lazy_extension("lazygit") -- opcional, si quieres integrar con Telescope
+    end,
+  },
+
   -- Copilot principal
   {
     "zbirenbaum/copilot.lua",
