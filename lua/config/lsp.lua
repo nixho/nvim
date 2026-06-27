@@ -75,10 +75,12 @@ local servers = {
 
 -- Setup servers
 for server, config in pairs(servers) do
-  lspconfig[server].setup(vim.tbl_deep_extend("force", {
+  vim.lsp.config(server, vim.tbl_deep_extend("force", {
     on_attach = on_attach,
     capabilities = capabilities,
   }, config))
+
+  vim.lsp.enable(server)
 end
 
 -- Completion setup

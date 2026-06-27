@@ -21,8 +21,9 @@ keymap("n", "<C-Left>", ":vertical resize -2<CR>", { desc = "Decrease window wid
 keymap("n", "<C-Right>", ":vertical resize +2<CR>", { desc = "Increase window width" })
 
 -- Buffer navigation
-keymap("n", "<S-l>", ":bnext<CR>", { desc = "Next buffer" })
-keymap("n", "<S-h>", ":bprevious<CR>", { desc = "Previous buffer" })
+-- KEY ALT = A
+keymap("n", "<A-l>", ":bnext<CR>", { desc = "Next buffer" })
+keymap("n", "<A-h>", ":bprev<CR>", { desc = "Previous buffer" })
 keymap("n", "<leader>bd", ":bdelete<CR>", { desc = "Delete buffer" })
 
 -- Clear search highlighting
@@ -56,4 +57,8 @@ keymap("n", "[d", vim.diagnostic.goto_prev, { desc = "Previous diagnostic" })
 keymap("n", "]d", vim.diagnostic.goto_next, { desc = "Next diagnostic" })
 
 -- lazygit
-keymap("n", "<leader>gg", ":LazyGit<CR>", { noremap = True, silent = True, desc = "Open LazyGit" })
+keymap("n", "<leader>lg", ":LazyGit<CR>", { noremap = True, silent = True, desc = "Open LazyGit" })
+
+-- lines
+keymap("n", "<A-j>", ":m .+1<CR>==", { desc = "Move line down" })
+keymap("n", "<A-k>", ":m .-2<CR>==", { desc = "Move line up" })

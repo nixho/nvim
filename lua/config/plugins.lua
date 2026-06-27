@@ -1,28 +1,53 @@
 -- ~/.config/nvim/lua/config/plugins.lua
 return require("lazy").setup({
   -- UI helpers
-  { "folke/which-key.nvim", opts = {} },
+  {
+    "folke/which-key.nvim",
+    opts = {}
+  },
 
   -- Fuzzy finder
   {
     "nvim-telescope/telescope.nvim",
-    branch = "0.1.x",
+    branch = "master",
     dependencies = { "nvim-lua/plenary.nvim" },
+    config = function()
+      require("telescope").setup({
+        defaults = {
+          file_ignore_patterns = { "node_modules", "dist", "build", ".git" },
+          preview = {
+            treesitter = false,
+          },
+          layout_strategy = "horizontal",
+          layout_config = {
+            horizontal = {
+              prompt_position = "bottom",
+              preview_width = 0.50,
+              results_width = 0.9,
+            },
+          },
+        },
+      })
+    end,
   },
 
   -- Syntax highlighting
   {
     "nvim-treesitter/nvim-treesitter",
+    version = "*",
     build = ":TSUpdate",
   },
 
   -- LSP + autocompletion
   "neovim/nvim-lspconfig",
+
   { "williamboman/mason.nvim", config = true },
+
   {
     "williamboman/mason-lspconfig.nvim",
     dependencies = { "mason.nvim", "nvim-lspconfig" },
   },
+
   {
     "hrsh7th/nvim-cmp",
     dependencies = {
@@ -30,6 +55,7 @@ return require("lazy").setup({
       "L3MON4D3/LuaSnip",
     },
   },
+
   "L3MON4D3/LuaSnip",
 
   -- Git integration
@@ -41,6 +67,15 @@ return require("lazy").setup({
     opts = {
       options = {
         theme = "auto",
+        icons_enabled = true,
+      },
+      sections = {
+        lualine_a = {'mode'},
+        lualine_b = {'branch', 'diff', 'diagnostics'},
+        lualine_c = {'filename'},
+        lualine_x = {'encoding', 'fileformat', 'filetype'},
+        lualine_y = {'progress'},
+        lualine_z = {'location'}
       },
     },
   },
@@ -50,7 +85,14 @@ return require("lazy").setup({
     "akinsho/bufferline.nvim",
     version = "*",
     dependencies = "nvim-tree/nvim-web-devicons",
-    opts = {},
+    opts = {
+      options = {
+        show_buffer_icons = true,
+        show_buffer_close_icons = true,
+        show_modified_indicator = true,
+        show_close_icons = true,
+      },
+    },
   },
 
   -- Indentation guides
@@ -67,7 +109,7 @@ return require("lazy").setup({
   {
     "nvim-tree/nvim-tree.lua",
     dependencies = {
-      "nvim-tree/nvim-web-devicons", -- iconos opcionales pero recomendados
+      "nvim-tree/nvim-web-devicons",
     },
     config = function()
       require("nvim-tree").setup {}
@@ -108,8 +150,7 @@ return require("lazy").setup({
     config = function()
       local alpha = require("alpha")
       local dashboard = require("alpha.themes.dashboard")
-  
-      -- ASCII header/banner
+
       dashboard.section.header.val = {
         "",
         "",
@@ -122,8 +163,7 @@ return require("lazy").setup({
         "          [ Neovim Powered 🚀 ]         ",
         "",
       }
-      
-      -- Buttons
+
       dashboard.section.buttons.val = {
         dashboard.button("e", "  New file", ":ene <BAR> startinsert <CR>"),
         dashboard.button("f", "󰈞  Find file", ":Telescope find_files<CR>"),
@@ -131,15 +171,13 @@ return require("lazy").setup({
         dashboard.button("s", "  Settings", ":e $MYVIMRC<CR>"),
         dashboard.button("q", "  Quit", ":qa<CR>"),
       }
-  
-      -- Footer
+
       dashboard.section.footer.val = "💡 Tip: Press <SPC> + f + f to find a file"
-  
-      -- Style
+
       dashboard.section.header.opts.hl = "Type"
       dashboard.section.buttons.opts.hl = "Keyword"
       dashboard.section.footer.opts.hl = "Comment"
-  
+
       alpha.setup(dashboard.config)
     end,
   },
@@ -172,7 +210,7 @@ return require("lazy").setup({
       "hrsh7th/cmp-nvim-lsp",
       "hrsh7th/cmp-buffer",
       "hrsh7th/cmp-path",
-      "saadparwaiz1/cmp_luasnip", -- snippet source si usas luasnip
+      "saadparwaiz1/cmp_luasnip",
     },
     config = function()
       local cmp = require("cmp")
@@ -188,8 +226,6 @@ return require("lazy").setup({
           ["<Tab>"] = cmp.mapping(function(fallback)
             if cmp.visible() then
               cmp.select_next_item()
-            elseif require("copilot.suggestion").is_visible() then
-              require("copilot.suggestion").accept()
             elseif luasnip.expand_or_jumpable() then
               luasnip.expand_or_jump()
             else
@@ -209,8 +245,8 @@ return require("lazy").setup({
 
           ["<CR>"] = cmp.mapping.confirm({ select = true }),
         }),
+
         sources = cmp.config.sources({
-          { name = "copilot" },
           { name = "nvim_lsp" },
           { name = "luasnip" },
         }, {
@@ -221,39 +257,24 @@ return require("lazy").setup({
     end,
   },
 
-  -- Copilot principal
+  -- GitHub Copilot
   {
-    "zbirenbaum/copilot.lua",
+    "github/copilot.vim",
     event = "InsertEnter",
     config = function()
-      require("copilot").setup({
-        suggestion = {
-          enabled = true,
-          auto_trigger = true,
-          keymap = {
-            accept = "<Tab>",      -- también mapeado en nvim-cmp
-            next = "<M-]>",
-            prev = "<M-[>",
-            dismiss = "<C-]>",
-          },
-        },
-        panel = {
-          enabled = false,
-        },
-      })
+      -- Configurar keymaps para Copilot
+      vim.g.copilot_no_tab_map = true
+      vim.g.copilot_assume_mapped = true
+
+      -- Keymaps personalizados
+      vim.api.nvim_set_keymap("i", "<M-Tab>", 'copilot#Accept("<CR>")', { silent = true, expr = true, script = true })
+      vim.api.nvim_set_keymap("i", "<M-]>", "<Plug>(copilot-next)", { silent = true })
+      vim.api.nvim_set_keymap("i", "<M-[>", "<Plug>(copilot-previous)", { silent = true })
+      vim.api.nvim_set_keymap("i", "<C-ñ>", "<Plug>(copilot-dismiss)", { silent = true })
     end,
   },
 
-  -- Integración de copilot con nvim-cmp
-  {
-    "zbirenbaum/copilot-cmp",
-    after = { "copilot.lua" },
-    config = function()
-      require("copilot_cmp").setup()
-    end,
-  },
-
-  -- Snippets (opcional, si usas)
+  -- Snippets
   {
     "L3MON4D3/LuaSnip",
     dependencies = { "rafamadriz/friendly-snippets" },
@@ -267,31 +288,21 @@ return require("lazy").setup({
     "kdheepak/lazygit.nvim",
     cmd = "LazyGit",
     config = function()
-      require("telescope").lazy_extension("lazygit") -- opcional, si quieres integrar con Telescope
+      require("telescope").lazy_extension("lazygit")
     end,
   },
 
-  -- Copilot principal
+  --#endregion
   {
-    "zbirenbaum/copilot.lua",
-    event = "InsertEnter",
-    config = function()
-      require("copilot").setup({
-        suggestion = {
-          enabled = true,
-          auto_trigger = true,
-          keymap = {
-            accept = "<Tab>",    -- tecla para aceptar sugerencia
-            next = "<M-]>",
-            prev = "<M-[>",
-            dismiss = "<C-]>"
-          },
-        },
-        panel = {
-          enabled = false, -- panel lateral para sugerencias (puedes activar si quieres)
-        },
-      })
-    end,
-  },
-
+    "folke/lazy.nvim",
+    opts = {
+      rocks = {
+        enabled = false
+      }
+    }
+  }
+}, {
+    rocks = {
+        enabled = false
+    }
 })

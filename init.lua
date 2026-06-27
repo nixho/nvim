@@ -23,5 +23,3 @@ require('config.ui')           -- UI plugins: statusline, bufferline, etc.
 require('config.autocmds')     -- Autocommands and filetype plugins
 
 -- End of init.lua
-
-
