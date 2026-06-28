@@ -21,8 +21,8 @@ keymap("n", "<C-Left>", ":vertical resize -2<CR>", { desc = "Decrease window wid
 keymap("n", "<C-Right>", ":vertical resize +2<CR>", { desc = "Increase window width" })
 
 -- Buffer navigation
-keymap("n", "<S-l>", ":bnext<CR>", { desc = "Next buffer" })
-keymap("n", "<S-h>", ":bprevious<CR>", { desc = "Previous buffer" })
+keymap("n", "<A-l>", ":bnext<CR>", { desc = "Next buffer" })
+keymap("n", "<A-h>", ":bprevious<CR>", { desc = "Previous buffer" })
 keymap("n", "<leader>bd", ":bdelete<CR>", { desc = "Delete buffer" })
 
 -- Clear search highlighting
@@ -37,23 +37,18 @@ keymap("v", "J", ":m '>+1<CR>gv=gv", { desc = "Move text down" })
 keymap("v", "K", ":m '<-2<CR>gv=gv", { desc = "Move text up" })
 
 -- File explorer
-keymap("n", "<leader>e", ":NvimTreeToggle<CR>", { desc = "Toggle file explorer" })
+keymap("n", "<leader>e", ":NvimTreeToggle<CR>", { desc = "Toggle file explorer" }) 
 
 -- Telescope
 keymap("n", "<leader>ff", ":Telescope find_files<CR>", { desc = "Find files" })
 keymap("n", "<leader>fg", ":Telescope live_grep<CR>", { desc = "Live grep" })
 keymap("n", "<leader>fb", ":Telescope buffers<CR>", { desc = "Find buffers" })
+keymap("n", "<leader>fw", ":Telescope grep_string<CR>", { desc = "Find words" })
 keymap("n", "<leader>fh", ":Telescope help_tags<CR>", { desc = "Help tags" })
 
--- LSP keymaps (will be set in lsp.lua when LSP attaches)
-keymap("n", "gd", vim.lsp.buf.definition, { desc = "Go to definition" })
-keymap("n", "gr", vim.lsp.buf.references, { desc = "Go to references" })
-keymap("n", "K", vim.lsp.buf.hover, { desc = "Hover documentation" })
-keymap("n", "<leader>ca", vim.lsp.buf.code_action, { desc = "Code actions" })
-keymap("n", "<leader>rn", vim.lsp.buf.rename, { desc = "Rename symbol" })
-keymap("n", "<leader>d", vim.diagnostic.open_float, { desc = "Show diagnostics" })
-keymap("n", "[d", vim.diagnostic.goto_prev, { desc = "Previous diagnostic" })
-keymap("n", "]d", vim.diagnostic.goto_next, { desc = "Next diagnostic" })
-
 -- lazygit
-keymap("n", "<leader>gg", ":LazyGit<CR>", { noremap = True, silent = True, desc = "Open LazyGit" })
+keymap("n", "<leader>lg", ":LazyGit<CR>", { noremap = true, silent = true, desc = "Open LazyGit" })
+
+-- Move lines in normal mode
+keymap("n", "<A-j>", ":m .+1<CR>", { desc = "Move line down" })
+keymap("n", "<A-k>", ":m .-2<CR>", { desc = "Move line up" })

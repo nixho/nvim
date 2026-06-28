@@ -12,7 +12,7 @@ autocmd("TextYankPost", {
   group = general,
   pattern = "*",
   callback = function()
-    vim.highlight.on_yank({ higroup = "IncSearch", timeout = 200 })
+    vim.hl.on_yank({ higroup = "IncSearch", timeout = 200 })
   end,
 })
 
@@ -20,7 +20,12 @@ autocmd("TextYankPost", {
 autocmd("BufWritePre", {
   group = general,
   pattern = "*",
-  command = ":%s/\\s\\+$//e",
+  callback = function()
+    if not vim.g.autoformat then
+      return
+    end
+    vim.cmd([[%s/\s\+$//e]])
+  end,
 })
 
 -- Don't auto commenting new lines
