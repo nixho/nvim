@@ -16,12 +16,11 @@ vim.opt.rtp:prepend(lazypath)
 
 -- Load configuration modules
 -- Place each file under ~/.config/nvim/lua/config/
-require('config.plugins')    -- Plugin specifications
-require('config.settings')   -- Basic vim options
-require('config.keymaps')    -- Key mappings
-require('config.treesitter') -- Tree-sitter setup
-require('config.lsp')        -- LSP and completion
-require('config.ui')         -- UI plugins: statusline, bufferline, etc.
-require('config.autocmds')   -- Autocommands and filetype plugins
+require('config.plugins')      -- Plugin specifications
+require('config.settings')     -- Basic vim options
+require('config.keymaps')      -- Key mappings
+require('config.treesitter')   -- Tree-sitter setup
+require('config.lsp')          -- LSP and completion
+require('config.autocmds')     -- Autocommands and filetype plugins
 
 -- End of init.lua

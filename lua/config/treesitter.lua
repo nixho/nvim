@@ -34,18 +34,17 @@ require('nvim-treesitter.configs').setup {
   ignore_install = {},
 
   highlight = {
-    enable = true,
+    -- Disabled globally as a stability workaround.
+    -- The current Neovim 0.12.x + parser/query combination is still throwing
+    -- runtime errors in the Tree-sitter highlighter, so we fall back to Vim's
+    -- built-in syntax highlighting for now.
+    enable = false,
 
-    -- NOTE: these are the names of the parsers and not the filetype. (for example if you want to
-    -- disable highlighting for the `tex` filetype, you need to include `latex` in this list as this is
-    -- the name of the parser)
-    -- list of language that will be disabled
-    disable = {},
+    -- Keep the known problematic parsers documented here for later recovery.
+    disable = { "markdown", "markdown_inline", "php" },
 
-    -- Setting this to true will run `:h syntax` and tree-sitter at the same time.
-    -- Set this to `true` if you depend on 'syntax' being enabled (like for indentation).
-    -- Using this option may slow down your editor, and you may see some duplicate highlights.
-    -- Instead of true it can also be a list of languages
+    -- We intentionally avoid mixing legacy syntax + Tree-sitter highlight while
+    -- the runtime is unstable.
     additional_vim_regex_highlighting = false,
   },
 
@@ -63,20 +62,7 @@ require('nvim-treesitter.configs').setup {
     },
   },
 
-  textobjects = {
-    select = {
-      enable = true,
-
-      -- Automatically jump forward to textobj, similar to targets.vim
-      lookahead = true,
-
-      keymaps = {
-        -- You can use the capture groups defined in textobjects.scm
-        ["af"] = "@function.outer",
-        ["if"] = "@function.inner",
-        ["ac"] = "@class.outer",
-        ["ic"] = "@class.inner",
-      },
-    },
-  },
+  -- textobjects intentionally disabled for now.
+  -- This config does not declare nvim-treesitter-textobjects yet, and keeping
+  -- the setup minimal is safer while stabilizing Tree-sitter on Neovim 0.12.x.
 }
