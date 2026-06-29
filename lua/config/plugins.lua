@@ -67,15 +67,37 @@ return require("lazy").setup({
     opts = {
       options = {
         theme = "auto",
-        icons_enabled = true,
+        icons_enabled = false,
+        component_separators = "",
+        section_separators = "",
+        globalstatus = true,
       },
       sections = {
-        lualine_a = {'mode'},
-        lualine_b = {'branch', 'diff', 'diagnostics'},
-        lualine_c = {'filename'},
-        lualine_x = {'encoding', 'fileformat', 'filetype'},
-        lualine_y = {'progress'},
-        lualine_z = {'location'}
+        lualine_a = { "mode" },
+        lualine_b = {},
+        lualine_c = {
+          {
+            "filename",
+            path = 1,
+            symbols = {
+              modified = " ●",
+              readonly = " 󰌾",
+              unnamed = "[No Name]",
+              newfile = "[New]",
+            },
+          },
+        },
+        lualine_x = {},
+        lualine_y = { "progress" },
+        lualine_z = { "location" },
+      },
+      inactive_sections = {
+        lualine_a = {},
+        lualine_b = {},
+        lualine_c = { "filename" },
+        lualine_x = { "location" },
+        lualine_y = {},
+        lualine_z = {},
       },
     },
   },
@@ -87,10 +109,26 @@ return require("lazy").setup({
     dependencies = "nvim-tree/nvim-web-devicons",
     opts = {
       options = {
-        show_buffer_icons = true,
+        mode = "buffers",
+        numbers = "none",
+        diagnostics = "nvim_lsp",
+        diagnostics_update_in_insert = false,
+        separator_style = "thin",
+        show_buffer_icons = false,
         show_buffer_close_icons = true,
-        show_modified_indicator = true,
-        show_close_icons = true,
+        show_close_icon = false,
+        buffer_close_icon = "󰅖",
+        show_tab_indicators = true,
+        show_duplicate_prefix = false,
+        always_show_bufferline = true,
+        offsets = {
+          {
+            filetype = "NvimTree",
+            text = "Files",
+            text_align = "left",
+            separator = true,
+          },
+        },
       },
     },
   },
@@ -151,32 +189,52 @@ return require("lazy").setup({
       local alpha = require("alpha")
       local dashboard = require("alpha.themes.dashboard")
 
+      vim.api.nvim_set_hl(0, "AlphaHeader", { fg = "#f5c2e7", bold = true })
+      vim.api.nvim_set_hl(0, "AlphaButtons", { fg = "#fab387", bold = true })
+      vim.api.nvim_set_hl(0, "AlphaShortcut", { fg = "#f38ba8", bold = true })
+      vim.api.nvim_set_hl(0, "AlphaFooter", { fg = "#94e2d5", bold = true })
+
       dashboard.section.header.val = {
         "",
+        "███╗   ██╗██╗██╗  ██╗██╗  ██╗ ██████╗",
+        "████╗  ██║██║╚██╗██╔╝██║  ██║██╔═══██╗",
+        "██╔██╗ ██║██║ ╚███╔╝ ███████║██║   ██║",
+        "██║╚██╗██║██║ ██╔██╗ ██╔══██║██║   ██║",
+        "██║ ╚████║██║██╔╝ ██╗██║  ██║╚██████╔╝",
+        "╚═╝  ╚═══╝╚═╝╚═╝  ╚═╝╚═╝  ╚═╝ ╚═════╝",
         "",
-        "  ███╗   ██╗██╗██╗  ██╗██╗  ██╗ ██████╗ ",
-        "  ████╗  ██║██║╚██╗██╔╝██║  ██║██╔═══██╗",
-        "  ██╔██╗ ██║██║ ╚███╔╝ ███████║██║   ██║",
-        "  ██║╚██╗██║██║ ██╔██╗ ██╔══██║██║   ██║",
-        "  ██║ ╚████║██║██╔╝ ██╗██║  ██║╚██████╔╝",
-        "  ╚═╝  ╚═══╝╚═╝╚═╝  ╚═╝╚═╝  ╚═╝ ╚═════╝ ",
-        "          [ Neovim Powered 🚀 ]         ",
+        "  N I X H O  ",
+        "",
+        "[ code. focus. destroy. ]",
         "",
       }
 
       dashboard.section.buttons.val = {
-        dashboard.button("e", "  New file", ":ene <BAR> startinsert <CR>"),
-        dashboard.button("f", "󰈞  Find file", ":Telescope find_files<CR>"),
-        dashboard.button("r", "  Recent files", ":Telescope oldfiles<CR>"),
-        dashboard.button("s", "  Settings", ":e $MYVIMRC<CR>"),
-        dashboard.button("q", "  Quit", ":qa<CR>"),
+        dashboard.button("f", "[F] 󰈞  Find file", ":Telescope find_files<CR>"),
+        dashboard.button("r", "[R]   Recent files", ":Telescope oldfiles<CR>"),
+        dashboard.button("e", "[E]   New file", ":ene <BAR> startinsert <CR>"),
+        dashboard.button("s", "[S]   Settings", ":e $MYVIMRC<CR>"),
+        dashboard.button("q", "[Q]   Quit", ":qa<CR>"),
       }
 
-      dashboard.section.footer.val = "💡 Tip: Press <SPC> + f + f to find a file"
+      dashboard.section.footer.val = "⚡ <leader>ff to move fast • catppuccin + alpha"
 
-      dashboard.section.header.opts.hl = "Type"
-      dashboard.section.buttons.opts.hl = "Keyword"
-      dashboard.section.footer.opts.hl = "Comment"
+      dashboard.section.header.opts.hl = "AlphaHeader"
+      dashboard.section.header.opts.position = "center"
+      dashboard.section.buttons.opts.hl = "AlphaButtons"
+      dashboard.section.buttons.opts.hl_shortcut = "AlphaShortcut"
+      dashboard.section.buttons.opts.position = "center"
+      dashboard.section.footer.opts.hl = "AlphaFooter"
+      dashboard.section.footer.opts.position = "center"
+
+      dashboard.config.layout = {
+        { type = "padding", val = 5 },
+        dashboard.section.header,
+        { type = "padding", val = 2 },
+        dashboard.section.buttons,
+        { type = "padding", val = 1 },
+        dashboard.section.footer,
+      }
 
       alpha.setup(dashboard.config)
     end,
