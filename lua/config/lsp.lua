@@ -1,30 +1,36 @@
--- LSP and completion configuration
+-- LSP configuration
 -- ~/.config/nvim/lua/config/lsp.lua
+
+-- Single source of truth for managed language servers.
+-- Add a server here to have Mason install it and the built-in LSP API enable it below.
+local server_names = {
+  "lua_ls",
+  "pyright",
+  "ts_ls",
+  "html",
+  "cssls",
+  "jsonls",
+}
 
 -- Mason setup
 require("mason").setup()
 require("mason-lspconfig").setup({
-  ensure_installed = {
-    "lua_ls",
-    "pyright",
-    "ts_ls",
-    "html",
-    "cssls",
-    "jsonls"
-  },
+  ensure_installed = server_names,
 })
 
--- LSP configuration
-local lspconfig = require("lspconfig")
-local cmp_nvim_lsp = require("cmp_nvim_lsp")
-
--- Add additional capabilities supported by nvim-cmp
-local capabilities = cmp_nvim_lsp.default_capabilities()
+-- Bridge to nvim-cmp: capability advertisement only.
+-- The completion UI itself (mappings, sources, cmdline) lives in lua/config/plugins.lua.
+local capabilities = require("cmp_nvim_lsp").default_capabilities()
 
 -- Function to run when LSP attaches to buffer
 local on_attach = function(client, bufnr)
+  if not vim.g.autoformat then
+    client.server_capabilities.documentFormattingProvider = false
+    client.server_capabilities.documentRangeFormattingProvider = false
+  end
+
   -- Enable completion triggered by <c-x><c-o>
-  vim.api.nvim_buf_set_option(bufnr, 'omnifunc', 'v:lua.vim.lsp.omnifunc')
+  vim.bo[bufnr].omnifunc = 'v:lua.vim.lsp.omnifunc'
 
   -- Buffer local mappings
   local bufopts = { noremap=true, silent=true, buffer=bufnr }
@@ -45,8 +51,8 @@ local on_attach = function(client, bufnr)
   vim.keymap.set('n', '<leader>f', function() vim.lsp.buf.format { async = true } end, bufopts)
 end
 
--- Configure individual language servers
-local servers = {
+-- Per-server overrides; servers without overrides use an empty config.
+local server_overrides = {
   lua_ls = {
     settings = {
       Lua = {
@@ -65,86 +71,14 @@ local servers = {
       },
     },
   },
-  pyright = {},
-  rust_analyzer = {},
-  gopls = {},
-  html = {},
-  cssls = {},
-  jsonls = {},
 }
 
--- Setup servers
-for server, config in pairs(servers) do
+-- Setup servers — iterate ALL servers from server_names, applying overrides where they exist
+for _, server in ipairs(server_names) do
+  local config = server_overrides[server] or {}
   vim.lsp.config(server, vim.tbl_deep_extend("force", {
     on_attach = on_attach,
     capabilities = capabilities,
   }, config))
-
   vim.lsp.enable(server)
 end
-
--- Completion setup
-local cmp = require('cmp')
-local luasnip = require('luasnip')
-
-cmp.setup({
-  snippet = {
-    expand = function(args)
-      luasnip.lsp_expand(args.body)
-    end,
-  },
-  window = {
-    completion = cmp.config.window.bordered(),
-    documentation = cmp.config.window.bordered(),
-  },
-  mapping = cmp.mapping.preset.insert({
-    ['<C-b>'] = cmp.mapping.scroll_docs(-4),
-    ['<C-f>'] = cmp.mapping.scroll_docs(4),
-    ['<C-Space>'] = cmp.mapping.complete(),
-    ['<C-e>'] = cmp.mapping.abort(),
-    ['<CR>'] = cmp.mapping.confirm({ select = true }),
-    ['<Tab>'] = cmp.mapping(function(fallback)
-      if cmp.visible() then
-        cmp.select_next_item()
-      elseif luasnip.expand_or_jumpable() then
-        luasnip.expand_or_jump()
-      else
-        fallback()
-      end
-    end, { 'i', 's' }),
-    ['<S-Tab>'] = cmp.mapping(function(fallback)
-      if cmp.visible() then
-        cmp.select_prev_item()
-      elseif luasnip.jumpable(-1) then
-        luasnip.jump(-1)
-      else
-        fallback()
-      end
-    end, { 'i', 's' }),
-  }),
-  sources = cmp.config.sources({
-    { name = 'nvim_lsp' },
-    { name = 'luasnip' },
-  }, {
-    { name = 'buffer' },
-    { name = 'path' },
-  })
-})
-
--- Use buffer source for `/` and `?`
-cmp.setup.cmdline({ '/', '?' }, {
-  mapping = cmp.mapping.preset.cmdline(),
-  sources = {
-    { name = 'buffer' }
-  }
-})
-
--- Use cmdline & path source for ':'
-cmp.setup.cmdline(':', {
-  mapping = cmp.mapping.preset.cmdline(),
-  sources = cmp.config.sources({
-    { name = 'path' }
-  }, {
-    { name = 'cmdline' }
-  })
-})

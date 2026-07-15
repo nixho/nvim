@@ -12,7 +12,7 @@ autocmd("TextYankPost", {
   group = general,
   pattern = "*",
   callback = function()
-    vim.highlight.on_yank({ higroup = "IncSearch", timeout = 200 })
+    vim.hl.on_yank({ higroup = "IncSearch", timeout = 200 })
   end,
 })
 
@@ -20,7 +20,12 @@ autocmd("TextYankPost", {
 autocmd("BufWritePre", {
   group = general,
   pattern = "*",
-  command = ":%s/\\s\\+$//e",
+  callback = function()
+    if not vim.g.autoformat then
+      return
+    end
+    vim.cmd([[%s/\s\+$//e]])
+  end,
 })
 
 -- Don't auto commenting new lines
@@ -49,7 +54,7 @@ autocmd("FileType", {
     "qf",
     "help",
     "man",
-    "notify",
+
     "lspinfo",
     "spectre_panel",
     "startuptime",
@@ -87,7 +92,7 @@ autocmd("CursorHold", {
       focusable = false,
       close_events = { "BufLeave", "CursorMoved", "InsertEnter", "FocusLost" },
       border = 'rounded',
-      source = 'always',
+      source = true,
       prefix = ' ',
       scope = 'cursor',
     })
@@ -148,7 +153,7 @@ autocmd("BufWritePre", {
     if event.match:match("^%w%w+://") then
       return
     end
-    local file = vim.loop.fs_realpath(event.match) or event.match
+    local file = vim.uv.fs_realpath(event.match) or event.match
     vim.fn.mkdir(vim.fn.fnamemodify(file, ":p:h"), "p")
   end,
 })

@@ -137,3 +137,4 @@ require("nvim-tree").setup({
     dotfiles = false,
   },
 })
+ 
