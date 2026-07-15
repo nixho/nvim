@@ -54,7 +54,7 @@ autocmd("FileType", {
     "qf",
     "help",
     "man",
-    "notify",
+
     "lspinfo",
     "spectre_panel",
     "startuptime",
@@ -92,7 +92,7 @@ autocmd("CursorHold", {
       focusable = false,
       close_events = { "BufLeave", "CursorMoved", "InsertEnter", "FocusLost" },
       border = 'rounded',
-      source = 'always',
+      source = true,
       prefix = ' ',
       scope = 'cursor',
     })
@@ -153,7 +153,7 @@ autocmd("BufWritePre", {
     if event.match:match("^%w%w+://") then
       return
     end
-    local file = vim.loop.fs_realpath(event.match) or event.match
+    local file = vim.uv.fs_realpath(event.match) or event.match
     vim.fn.mkdir(vim.fn.fnamemodify(file, ":p:h"), "p")
   end,
 })

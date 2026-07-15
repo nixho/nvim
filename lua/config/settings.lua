@@ -12,5 +12,25 @@ vim.opt.formatoptions:remove({ 'c', 'r', 'o' })
 vim.g.mapleader = ' '
 vim.g.loaded_perl_provider = 0
 vim.g.loaded_ruby_provider = 0
-vim.g.lazyrocks_enabled = false
 vim.g.autoformat = false
+
+-- Search
+vim.opt.ignorecase = true
+vim.opt.smartcase = true
+
+-- Splits
+vim.opt.splitbelow = true
+vim.opt.splitright = true
+
+-- Persistent undo
+vim.opt.undofile = true
+
+-- Faster CursorHold for LSP diagnostics / gitsigns
+vim.opt.updatetime = 50
+
+-- Prevent layout shift with signcolumn always on
+vim.opt.signcolumn = 'yes'
+
+-- Keep context around cursor
+vim.opt.scrolloff = 8
+vim.opt.sidescrolloff = 8

@@ -2,7 +2,7 @@
 
 -- Bootstrap lazy.nvim
 local lazypath = vim.fn.stdpath('data') .. '/lazy/lazy.nvim'
-if not vim.loop.fs_stat(lazypath) then
+if not vim.uv.fs_stat(lazypath) then
     vim.fn.system({
         'git', 
         'clone', 
@@ -19,8 +19,8 @@ vim.opt.rtp:prepend(lazypath)
 require('config.plugins')      -- Plugin specifications
 require('config.settings')     -- Basic vim options
 require('config.keymaps')      -- Key mappings
-require('config.treesitter')   -- Tree-sitter setup
 require('config.lsp')          -- LSP and completion
 require('config.autocmds')     -- Autocommands and filetype plugins
+require('config.ui')           -- UI plugins (lualine, bufferline, gitsigns, nvim-tree)
 
 -- End of init.lua
